@@ -444,7 +444,7 @@ window.__ModuleLoader__.load({
         h('span', {
           style: {
             overflow: 'hidden', textOverflow: 'ellipsis',
-            ...(selected ? { color: '#4176e6', fontWeight: 600 } : {}),
+            ...(selected ? { color: '#7aaaff', fontWeight: 600 } : {}),
           },
         }, props.model.name),
       )
