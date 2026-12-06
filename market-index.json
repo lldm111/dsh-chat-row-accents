@@ -41,12 +41,12 @@
       },
       "versions": [
         {
-          "version": "1.5.1",
-          "publishTimestamp": 1796549345,
+          "version": "1.5.2",
+          "publishTimestamp": 1796549470,
           "source": {
             "type": "git",
             "url": "https://github.com/lldm111/dsh-chat-row-accents",
-            "commit": "60ab6cc5cfe80424bc828d7b93b021407d62fae4"
+            "commit": "115d61ae8dfb7268bf346a93d1a29288a02a16ab"
           },
           "engines": {
             "dsh": ">=0.2.2-rc.5"
