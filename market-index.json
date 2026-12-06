@@ -1,0 +1,58 @@
+{
+  "format": 1,
+  "title": {
+    "en": "chat-row-accents",
+    "zh": "会话行配色"
+  },
+  "description": {
+    "en": "Plugins for DeepSeek Harness by this author.",
+    "zh": "作者的 DeepSeek Harness 插件。"
+  },
+  "metadata": {
+    "categories": {},
+    "labels": {},
+    "sortKeys": {}
+  },
+  "plugins": [
+    {
+      "name": "@lldm111/chat-row-accents",
+      "title": {
+        "en": "Chat row accents",
+        "zh": "会话行配色"
+      },
+      "description": {
+        "en": "Colors conversation rows and reply structure, and adds provider icons plus a reasoning-effort slider to the model menu.",
+        "zh": "给会话行和回复结构上色，并给模型菜单加上提供方图标与思考强度滑块。"
+      },
+      "author": "lldm111",
+      "homepage": "https://github.com/lldm111/dsh-chat-row-accents",
+      "repository": {
+        "url": "https://github.com/lldm111/dsh-chat-row-accents"
+      },
+      "metadata": {
+        "keywords": [
+          "dsh",
+          "dsh-plugin",
+          "theme",
+          "colors"
+        ],
+        "labels": [],
+        "sortKeys": {}
+      },
+      "versions": [
+        {
+          "version": "1.5.0",
+          "publishTimestamp": 1796547862,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/lldm111/dsh-chat-row-accents",
+            "commit": "81993b216d30782fecebed2c31c0685987b6a6a2"
+          },
+          "engines": {
+            "dsh": ">=0.2.2-rc.5"
+          }
+        }
+      ]
+    }
+  ]
+}

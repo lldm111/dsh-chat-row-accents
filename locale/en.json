@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Chat row accents",
+    "description": "Colors every kind of conversation row and gives reply headings, bold text, inline code and links their own accents, then adds provider icons and a reasoning-effort slider to the model menu. Open Settings › Chat row settings: the Colors tab picks every accent, the Display tab switches the slider and the model icons on or off. Changes apply immediately and are saved in this browser; Reset restores the defaults. Content colors are hue bases blended with the theme's text color, so one palette works in light and dark. It replaces no renderer and changes no behavior.",
+    "detail": "docs/DETAIL.md"
+  }
+}

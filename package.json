@@ -1,0 +1,57 @@
+{
+  "name": "@lldm111/chat-row-accents",
+  "version": "1.5.1",
+  "type": "module",
+  "description": "Colors Chat rows and reply structure, and enhances the model menu with provider icons and a reasoning-effort slider.",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-model-selection"
+      ]
+    }
+  },
+  "license": "MIT",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "dsh-bundle",
+    "theme",
+    "colors",
+    "chat",
+    "accessibility"
+  ],
+  "author": "chat-row-accents contributors",
+  "homepage": "https://github.com/lldm111/dsh-chat-row-accents#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lldm111/dsh-chat-row-accents.git"
+  },
+  "bugs": {
+    "url": "https://github.com/lldm111/dsh-chat-row-accents/issues"
+  },
+  "engines": {
+    "dsh": ">=0.2.2-rc.5"
+  }
+}

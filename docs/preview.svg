@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300" role="img" aria-label="Conversation rows with colored rails and tinted reply headings">
+  <rect width="640" height="300" fill="#1a1a1a"/>
+
+  <!-- row: reasoning -->
+  <rect x="32" y="36" width="3" height="18" rx="1.5" fill="#8b5cf6"/>
+  <circle cx="50" cy="45" r="4" fill="none" stroke="#8b5cf6" stroke-width="1.6"/>
+  <rect x="62" y="41" width="96" height="8" rx="4" fill="#8b5cf6" opacity="0.75"/>
+
+  <!-- row: code -->
+  <rect x="32" y="68" width="3" height="18" rx="1.5" fill="#d97706"/>
+  <rect x="46" y="72" width="9" height="10" rx="2" fill="none" stroke="#d97706" stroke-width="1.6"/>
+  <rect x="64" y="73" width="132" height="8" rx="4" fill="#d97706" opacity="0.75"/>
+
+  <!-- row: read -->
+  <rect x="32" y="100" width="3" height="18" rx="1.5" fill="#2563eb"/>
+  <circle cx="51" cy="109" r="4.5" fill="none" stroke="#2563eb" stroke-width="1.6"/>
+  <rect x="64" y="105" width="180" height="8" rx="4" fill="#2563eb" opacity="0.75"/>
+
+  <!-- row: context -->
+  <rect x="32" y="132" width="3" height="18" rx="1.5" fill="#0d9488"/>
+  <rect x="46" y="136" width="10" height="10" rx="2" fill="none" stroke="#0d9488" stroke-width="1.6"/>
+  <rect x="64" y="137" width="112" height="8" rx="4" fill="#0d9488" opacity="0.75"/>
+
+  <!-- divider -->
+  <rect x="32" y="166" width="576" height="1" fill="#64748b" opacity="0.35"/>
+
+  <!-- reply heading -->
+  <rect x="32" y="186" width="188" height="13" rx="6.5" fill="#6b7cff" opacity="0.55"/>
+
+  <!-- reply body line with bold and inline code -->
+  <rect x="32" y="214" width="70" height="8" rx="4" fill="#d6d6d6" opacity="0.4"/>
+  <rect x="110" y="214" width="86" height="8" rx="4" fill="#f0a35e" opacity="0.6"/>
+  <rect x="204" y="210" width="96" height="16" rx="4" fill="#64748b" opacity="0.22"/>
+  <rect x="212" y="214" width="80" height="8" rx="4" fill="#94a3b8" opacity="0.7"/>
+  <rect x="308" y="214" width="120" height="8" rx="4" fill="#d6d6d6" opacity="0.4"/>
+
+  <!-- reply body line two -->
+  <rect x="32" y="240" width="230" height="8" rx="4" fill="#d6d6d6" opacity="0.32"/>
+  <rect x="270" y="240" width="64" height="8" rx="4" fill="#3b82f6" opacity="0.7"/>
+</svg>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Chat row accents">
+  <rect x="8" y="12" width="6" height="40" rx="3" fill="#8b5cf6"/>
+  <rect x="22" y="12" width="6" height="40" rx="3" fill="#0d9488"/>
+  <rect x="36" y="12" width="6" height="40" rx="3" fill="#d97706"/>
+  <rect x="50" y="12" width="6" height="40" rx="3" fill="#2563eb"/>
+</svg>
