@@ -45,7 +45,7 @@ window.__ModuleLoader__.load({
     for (const item of ITEMS) DEFAULTS[item.key] = item.color
 
     /** Display toggles: which enhanced surfaces the plugin contributes. */
-    const DISPLAY_DEFAULTS = { slider: true, modelMenu: true }
+    const DISPLAY_DEFAULTS = { slider: true, modelMenu: true, inlineDiff: true }
 
     const STORAGE_KEY = 'chat-row-accents:colors'
     const STORAGE_VERSION = 3
@@ -82,6 +82,8 @@ window.__ModuleLoader__.load({
         toggleSliderHint: '在模型菜单底部用滑块切换推理强度，替代原本的强度列表。',
         toggleModelMenu: '模型菜单增强',
         toggleModelMenuHint: '给模型名称加上提供方图标，一眼区分不同来源。',
+        toggleInlineDiff: '展开区红绿对比',
+        toggleInlineDiffHint: '展开编辑或写入行时，用红底显示被替换的旧内容、绿底显示写入的新内容。',
         effort: '思考强度',
         effortUnavailable: '当前模型没有推理强度选项',
         rowEdit: '编辑',
@@ -117,6 +119,8 @@ window.__ModuleLoader__.load({
         toggleSliderHint: 'Use a slider at the bottom of the model menu instead of the stock effort list.',
         toggleModelMenu: 'Model menu icons',
         toggleModelMenuHint: 'Show a provider icon before each model name.',
+        toggleInlineDiff: 'Inline red/green diff',
+        toggleInlineDiffHint: 'Expand an edit or write row to see the replaced text on red and the written text on green.',
         effort: 'Reasoning effort',
         effortUnavailable: 'This model has no reasoning levels',
         rowEdit: 'Edit',
@@ -201,6 +205,18 @@ window.__ModuleLoader__.load({
       return 'color-mix(in srgb, var(' + item.variable + ') ' + item.mix + '%, var(--dsw-alias-label-primary))'
     }
 
+    /**
+     * The trigger caption renders outside this plugin's subtree, so the live level
+     * colour is published on :root and the caption rule below reads it.
+     */
+    function publishLevelColor(hex) {
+      try {
+        document.documentElement.style.setProperty('--cra-level', hex)
+      } catch (error) {
+        /* no document (tests) */
+      }
+    }
+
     function buildCss(colors, display) {
       const byKey = {}
       for (const item of ITEMS) byKey[item.key] = item
@@ -263,6 +279,14 @@ window.__ModuleLoader__.load({
         '}',
         '[data-chat-flow-kind="assistant-step"] hr {',
         '  border-color: color-mix(in srgb, ' + structure + ' 55%, transparent);',
+        '}',
+        '',
+        '/* The composer trigger prints the current level beside the model name.',
+        '   Scoped to that one control: the model label carries data-provider-id,',
+        '   so unrelated menu triggers (account, More, tool menus) stay untouched. */',
+        'button[aria-haspopup="menu"]:has([data-provider-id]) > span:last-of-type {',
+        '  color: var(--cra-level, currentColor);',
+        '  font-weight: 600;',
         '}',
         '',
         '/* Effort slider: a capsule track with a per-level gradient and a travelling sheen. */',
@@ -344,6 +368,29 @@ window.__ModuleLoader__.load({
         '  border-radius: var(--dsw-radius-xs, 4px); color: var(--dsw-alias-label-secondary);',
         '}',
         '.cra-fm-more { font-size: 11px; color: var(--dsw-alias-label-tertiary); margin-top: 4px; }',
+        '.cra-fm-pre { display: flex; flex-direction: column; padding: 0; overflow-x: auto; }',
+        '.cra-fm-pre-removed { margin-bottom: 2px; }',
+        '.cra-fm-line {',
+        '  display: flex; align-items: flex-start; min-width: 100%; box-sizing: border-box;',
+        '  font-variant-ligatures: none; line-height: 1.55;',
+        '}',
+        '.cra-fm-ln {',
+        '  flex: 0 0 auto; width: 18px; text-align: center;',
+        '  user-select: none; font-weight: 700; opacity: 0.85;',
+        '}',
+        '.cra-fm-del-line .cra-fm-ln { color: var(--dsw-alias-state-error-primary, #ef4444); }',
+        '.cra-fm-add-line .cra-fm-ln { color: var(--dsw-alias-state-success-primary, #22c55e); }',
+        '.cra-fm-text { flex: 1 1 auto; white-space: pre; padding-right: 10px; }',
+        '.cra-fm-add-line {',
+        '  background: color-mix(in srgb, var(--dsw-alias-state-success-primary, #22c55e) 16%, transparent);',
+        '  box-shadow: inset 3px 0 0 0 var(--dsw-alias-state-success-primary, #22c55e);',
+        '}',
+        '.cra-fm-del-line {',
+        '  background: color-mix(in srgb, var(--dsw-alias-state-error-primary, #ef4444) 16%, transparent);',
+        '  box-shadow: inset 3px 0 0 0 var(--dsw-alias-state-error-primary, #ef4444);',
+        '}',
+        '.cra-fm-add-line { color: var(--dsw-alias-label-primary); }',
+        '.cra-fm-del-line { color: var(--dsw-alias-label-secondary); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--dsw-alias-state-error-primary, #ef4444) 60%, transparent); }',
         '',
         '/* File-change totals: keep the concrete numbers legible and tabular. */',
         '[data-tool] [class*="diffAdded"] {',
@@ -489,6 +536,8 @@ window.__ModuleLoader__.load({
      * the removed lines are the old text, the added lines the new one.
      */
     function FileMutationRow(props) {
+      const state = useStored()
+      const inlineDiff = state.display.inlineDiff !== false
       const block = props.block ?? {}
       // args is a lazy scanner, not a plain object: read fields through text().
       const read = field => {
@@ -511,8 +560,12 @@ window.__ModuleLoader__.load({
       const removed = lineCount(oldText)
       const disclosure = props.useDisclosure === undefined ? undefined : props.useDisclosure()
       const expanded = disclosure !== undefined && disclosure.expanded === true
+      // Diff-tinted preview: added lines come from the new text, removed lines
+      // from the old text an edit replaced. Both are marked, so the expanded
+      // area reads like a patch instead of a plain dump.
       const preview = expanded && newText !== '' ? newText.split('\n') : []
       const shown = preview.slice(0, 40)
+      const removedLines = expanded && isEdit && oldText !== '' ? oldText.split('\n').filter(l => l.trim() !== '') : []
 
       return h('div', { 'data-tool': props.toolName, 'data-state': isError ? 'error' : running ? 'running' : 'ok' },
         h('div', {
@@ -537,9 +590,25 @@ window.__ModuleLoader__.load({
             h('span', { className: 'cra-fm-del' }, '-' + removed),
           ),
         ),
-        expanded && preview.length > 0
+        expanded && (preview.length > 0 || removedLines.length > 0)
           ? h('div', { className: 'cra-fm-body' },
-            h('pre', { className: 'cra-fm-pre' }, shown.join('\n')),
+            inlineDiff && removedLines.length > 0
+              ? h('div', { className: 'cra-fm-pre cra-fm-pre-removed' },
+                ...removedLines.map((line, index) => h('span', { key: 'r' + index, className: 'cra-fm-line cra-fm-del-line' },
+                  h('span', { className: 'cra-fm-ln', 'aria-hidden': 'true' }, '-'),
+                  h('span', { className: 'cra-fm-text' }, line),
+                )))
+              : null,
+            shown.length > 0
+              ? h('div', { className: 'cra-fm-pre cra-fm-pre-added' },
+                ...shown.map((line, index) => h('span', {
+                  key: 'a' + index,
+                  className: inlineDiff ? 'cra-fm-line cra-fm-add-line' : 'cra-fm-line',
+                },
+                  h('span', { className: 'cra-fm-ln', 'aria-hidden': 'true' }, '+'),
+                  h('span', { className: 'cra-fm-text' }, line),
+                )))
+              : null,
             preview.length > shown.length
               ? h('div', { className: 'cra-fm-more' }, '+' + (preview.length - shown.length) + ' …')
               : null,
@@ -624,6 +693,7 @@ window.__ModuleLoader__.load({
       }
 
       const max = Math.max(1, levels.length - 1)
+      publishLevelColor(levelColor(dragIndex))
       const fill = levels.length <= 1 ? 100 : (dragIndex / max) * 100
       const activeLabel = levels[dragIndex]?.name ?? levels[currentIndex]?.name ?? ''
       const stops = []
@@ -785,6 +855,12 @@ window.__ModuleLoader__.load({
           hint: t('toggleModelMenuHint'),
           checked: state.display.modelMenu,
           onChange: value => setDisplay('modelMenu', value),
+        }),
+        h(SwitchRow, {
+          label: t('toggleInlineDiff'),
+          hint: t('toggleInlineDiffHint'),
+          checked: state.display.inlineDiff !== false,
+          onChange: value => setDisplay('inlineDiff', value),
         }),
       )
 
