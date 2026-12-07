@@ -1,6 +1,6 @@
 {
   "name": "@lldm111/chat-row-accents",
-  "version": "1.5.3",
+  "version": "1.5.4",
   "type": "module",
   "description": "Colors Chat rows and reply structure, and enhances the model menu with provider icons and a reasoning-effort slider.",
   "exports": {

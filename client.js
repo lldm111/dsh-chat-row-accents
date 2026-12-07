@@ -45,7 +45,7 @@ window.__ModuleLoader__.load({
     for (const item of ITEMS) DEFAULTS[item.key] = item.color
 
     /** Display toggles: which enhanced surfaces the plugin contributes. */
-    const DISPLAY_DEFAULTS = { slider: true, modelMenu: true, inlineDiff: true }
+    const DISPLAY_DEFAULTS = { slider: true, modelMenu: true, inlineDiff: true, statusBar: true, modelPopover: true }
 
     const STORAGE_KEY = 'chat-row-accents:colors'
     const STORAGE_VERSION = 3
@@ -84,6 +84,10 @@ window.__ModuleLoader__.load({
         toggleModelMenuHint: '给模型名称加上提供方图标，一眼区分不同来源。',
         toggleInlineDiff: '展开区红绿对比',
         toggleInlineDiffHint: '展开编辑或写入行时，用红底显示被替换的旧内容、绿底显示写入的新内容。',
+        toggleStatusBar: '底部状态栏美化',
+        toggleStatusBarHint: '把输入框下方的统计胶囊、模型档位和上下文占用做成更醒目的圆角样式，并让上下文百分比随占用升高由绿转琥珀再转红。',
+        toggleModelPopover: '模型菜单美化',
+        toggleModelPopoverHint: '美化模型选择弹层：圆角卡片与阴影、清晰的搜索框与分组标题、悬停与选中态高亮。',
         effort: '思考强度',
         effortUnavailable: '当前模型没有推理强度选项',
         rowEdit: '编辑',
@@ -121,6 +125,10 @@ window.__ModuleLoader__.load({
         toggleModelMenuHint: 'Show a provider icon before each model name.',
         toggleInlineDiff: 'Inline red/green diff',
         toggleInlineDiffHint: 'Expand an edit or write row to see the replaced text on red and the written text on green.',
+        toggleStatusBar: 'Composer status bar polish',
+        toggleStatusBarHint: 'Restyle the statistics pills, effort badge and context meter under the composer, and tint the context percentage from green to amber to red as usage grows.',
+        toggleModelPopover: 'Model picker polish',
+        toggleModelPopoverHint: 'A rounded card with softer shadow, a clearer search field and group headings, and distinct hover and selected states.',
         effort: 'Reasoning effort',
         effortUnavailable: 'This model has no reasoning levels',
         rowEdit: 'Edit',
@@ -211,9 +219,105 @@ window.__ModuleLoader__.load({
      */
     function publishLevelColor(hex) {
       try {
-        document.documentElement.style.setProperty('--cra-level', hex)
+        if (hex === undefined || hex === null) document.documentElement.style.removeProperty('--cra-level')
+        else document.documentElement.style.setProperty('--cra-level', hex)
       } catch (error) {
         /* no document (tests) */
+      }
+    }
+
+    /**
+     * A single hue ramp for the context percentage: green while there is room,
+     * amber as it fills, red when the window is nearly spent.
+     */
+    function contextTint(percent) {
+      const clamped = Math.max(0, Math.min(100, percent))
+      const hue = 150 - 150 * (clamped / 100)
+      const sat = 60 + Math.round(clamped * 0.12)
+      return 'hsl(' + hue.toFixed(0) + ' ' + sat + '% 47%)'
+    }
+
+    /**
+     * The context meter is host-rendered, so its value-driven colour is applied
+     * by reading the percentage straight off its trigger and writing a CSS
+     * variable the stylesheet consumes. Re-run whenever the dock mutates.
+     */
+    function applyContextTint(element, percent) {
+      element.style.setProperty('--cra-ctx-color', contextTint(percent))
+      element.setAttribute('data-cra-ctx-level', percent >= 90 ? 'high' : percent >= 70 ? 'warn' : 'ok')
+    }
+
+    function contextPercentOf(element) {
+      const match = /^(\d{1,3})%$/.exec((element.textContent || '').trim())
+      return match === null ? null : Number(match[1])
+    }
+
+    /**
+     * The context meter is host- or claude-style-rendered, so its value-driven
+     * colour is applied by reading the percentage straight off its trigger and
+     * writing a CSS variable the stylesheet consumes. Re-run on every mutation.
+     */
+    function enhanceContextMeters() {
+      try {
+        if (stored.display.statusBar === false) return
+        if (typeof document === 'undefined') return
+        // DSH's own ring, when the composer dock is not taken over.
+        for (const dock of document.querySelectorAll('[data-composer-dock]')) {
+          for (const button of dock.querySelectorAll('button')) {
+            if (button.querySelector('svg[viewBox="0 0 14 14"]') === null) continue
+            const percent = contextPercentOf(button)
+            if (percent !== null) applyContextTint(button, percent)
+          }
+        }
+        // dsh-claude-style marks the ring with data-dsh-claude-context-meter.
+        for (const meter of document.querySelectorAll('[data-dsh-claude-context-meter]')) {
+          const button = meter.querySelector('button')
+          const span = button === null ? null : button.querySelector('span')
+          const holder = span !== null ? span : (button !== null ? button : meter)
+          const percent = contextPercentOf(holder)
+          if (percent !== null) applyContextTint(meter, percent)
+        }
+      } catch (error) {
+        /* DOM not ready yet — the next mutation retries. */
+      }
+    }
+
+    /** Known reasoning-effort labels, quietest to strongest, plus a few aliases. */
+    const EFFORT_LABEL_ORDER = ['off', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max', 'default', 'auto']
+    const EFFORT_LABEL_ZH = { '关闭': 'off', '自动': 'auto', '默认': 'default', '低': 'low', '中': 'medium', '高': 'high', '较高': 'xhigh', '最高': 'max' }
+
+    function effortColorFromLabel(text) {
+      let label = String(text || '').trim().toLowerCase()
+      if (label === '') return undefined
+      if (EFFORT_LABEL_ZH[label] !== undefined) label = EFFORT_LABEL_ZH[label]
+      let index = EFFORT_LABEL_ORDER.indexOf(label)
+      if (index === -1) {
+        for (let i = 0; i < EFFORT_LABEL_ORDER.length; i++) {
+          if (label.includes(EFFORT_LABEL_ORDER[i])) { index = i; break }
+        }
+      }
+      if (index === -1) return undefined
+      const ratio = EFFORT_LABEL_ORDER.length <= 1 ? 0 : index / (EFFORT_LABEL_ORDER.length - 1)
+      return levelColor(Math.round(ratio * (LEVEL_COLORS.length - 1)))
+    }
+
+    /**
+     * dsh-claude-style draws the composer's effort pill itself; recolour it from
+     * the visible label so it always matches the active Session's effort instead
+     * of a tint left over from the previous one.
+     */
+    function enhanceEffortPills() {
+      try {
+        if (typeof document === 'undefined') return
+        const pills = document.querySelectorAll('.dsh-claude-model-seat-effort > .dsh-claude-effort-btn')
+        for (const pill of pills) {
+          const labelEl = pill.querySelector('.dsh-claude-effort-btn-label')
+          const color = effortColorFromLabel((labelEl === null ? pill : labelEl).textContent)
+          if (color === undefined) pill.style.removeProperty('--cra-level')
+          else pill.style.setProperty('--cra-level', color)
+        }
+      } catch (error) {
+        /* DOM not ready yet */
       }
     }
 
@@ -287,6 +391,15 @@ window.__ModuleLoader__.load({
         'button[aria-haspopup="menu"]:has([data-provider-id]) > span:last-of-type {',
         '  color: var(--cra-level, currentColor);',
         '  font-weight: 600;',
+        '}',
+        '',
+        '/* dsh-claude-style renders its own effort pill; keep it on the active',
+        '   Session level colour so a previous Session cannot paint it. */',
+        'body[data-dsh-claude-style][data-dsh-claude-composer-active] .dsh-claude-model-seat-effort > .dsh-claude-effort-btn {',
+        '  color: var(--cra-level, inherit) !important;',
+        '}',
+        'body[data-dsh-claude-style][data-dsh-claude-composer-active] .dsh-claude-model-seat-effort > .dsh-claude-effort-btn .dsh-claude-effort-btn-label {',
+        '  color: inherit !important;',
         '}',
         '',
         '/* Effort slider: a capsule track with a per-level gradient and a travelling sheen. */',
@@ -405,6 +518,125 @@ window.__ModuleLoader__.load({
           '',
           '/* The stock Effort cell steps aside while the slider stands in for it. */',
           '[role="menu"] > button[role="menuitem"] + button[role="menuitem"] { display: none !important; }',
+        ] : []),
+        ...(display.statusBar ? [
+          '',
+          '/* ---- Composer status bar polish ---- */',
+          '[data-composer-dock] [data-composer-stat] { --cra-stat-tint: #64748b; }',
+          '[data-composer-dock] [data-composer-stat="activity"] { --cra-stat-tint: #8b5cf6; }',
+          '[data-composer-dock] [data-composer-stat="usage"] { --cra-stat-tint: #0d9488; }',
+          '[data-composer-dock] [data-composer-stat] [class*="_pill"] {',
+          '  border-radius: 999px; padding: 2px 10px 2px 8px; gap: 5px;',
+          '  color: var(--dsw-alias-label-secondary);',
+          '  background: color-mix(in srgb, var(--cra-stat-tint) 9%, transparent);',
+          '  border: 1px solid color-mix(in srgb, var(--cra-stat-tint) 24%, transparent);',
+          '  transition: background 150ms ease, border-color 150ms ease, color 150ms ease, transform 150ms ease;',
+          '}',
+          '[data-composer-dock] [data-composer-stat] [class*="_pill"] svg { color: var(--cra-stat-tint); width: 13px; height: 13px; opacity: .92; }',
+          '[data-composer-dock] [data-composer-stat] [class*="_pill"]:hover {',
+          '  background: color-mix(in srgb, var(--cra-stat-tint) 17%, transparent);',
+          '  border-color: color-mix(in srgb, var(--cra-stat-tint) 45%, transparent);',
+          '  color: var(--dsw-alias-label-primary); transform: translateY(-1px);',
+          '}',
+          '[data-composer-dock] [data-composer-stat] [class*="_sep"] { margin: 0 5px; color: color-mix(in srgb, var(--cra-stat-tint) 50%, var(--dsw-alias-label-tertiary)); }',
+          '/* Context meter: the ring and percentage take a value-driven tint the enhancer sets. */',
+          '[data-composer-dock] button:has(> svg[viewBox="0 0 14 14"]) {',
+          '  border-radius: 999px; padding: 2px 9px 2px 7px; gap: 5px;',
+          '  color: var(--cra-ctx-color, var(--dsw-alias-label-tertiary));',
+          '  background: color-mix(in srgb, var(--cra-ctx-color, #64748b) 9%, transparent);',
+          '  border: 1px solid color-mix(in srgb, var(--cra-ctx-color, #64748b) 24%, transparent);',
+          '  transition: background 200ms ease, border-color 200ms ease, color 200ms ease;',
+          '}',
+          '[data-composer-dock] button:has(> svg[viewBox="0 0 14 14"]) > span { color: var(--cra-ctx-color, var(--dsw-alias-label-tertiary)); font-weight: 600; }',
+          '[data-composer-dock] button:has(> svg[viewBox="0 0 14 14"]) svg circle:nth-of-type(1) { stroke: color-mix(in srgb, var(--cra-ctx-color, #64748b) 22%, transparent); }',
+          '[data-composer-dock] button:has(> svg[viewBox="0 0 14 14"]) svg circle:nth-of-type(2) { stroke: var(--cra-ctx-color, var(--dsw-alias-label-tertiary)) !important; transition: stroke 220ms ease; }',
+          '[data-composer-dock] button[data-cra-ctx-level="high"]:has(> svg[viewBox="0 0 14 14"]) { box-shadow: 0 0 0 1px color-mix(in srgb, var(--cra-ctx-color) 40%, transparent), 0 0 10px -2px color-mix(in srgb, var(--cra-ctx-color) 55%, transparent); }',
+          '/* Effort caption becomes a compact badge in the live level colour. */',
+          'button[aria-haspopup="menu"]:has([data-provider-id]) > span:last-of-type:not(:has([data-provider-id])) {',
+          '  font-weight: 600; font-size: 11px; line-height: 1.5; padding: 1px 7px; border-radius: 999px;',
+          '  color: var(--cra-level, currentColor);',
+          '  background: color-mix(in srgb, var(--cra-level, #64748b) 14%, transparent);',
+          '  border: 1px solid color-mix(in srgb, var(--cra-level, #64748b) 30%, transparent);',
+          '}',
+          '',
+          '/* ---- dsh-claude-style footer: its inline stats row + context meter ---- */',
+          'body[data-dsh-claude-style][data-dsh-claude-composer-active] .dsh-claude-inline-stats {',
+          '  gap: 8px; padding: 3px 11px; border-radius: 999px;',
+          '  background: color-mix(in srgb, var(--dsw-alias-label-tertiary) 8%, transparent);',
+          '  border: 1px solid color-mix(in srgb, var(--dsw-alias-label-tertiary) 18%, transparent);',
+          '  transition: background 160ms ease, border-color 160ms ease;',
+          '}',
+          'body[data-dsh-claude-style][data-dsh-claude-composer-active] .dsh-claude-inline-stats:hover {',
+          '  background: color-mix(in srgb, var(--dsw-alias-label-tertiary) 13%, transparent);',
+          '  border-color: color-mix(in srgb, var(--dsw-alias-label-tertiary) 32%, transparent);',
+          '}',
+          'body[data-dsh-claude-style][data-dsh-claude-composer-active] .dsh-claude-inline-stats .dsh-claude-inline-seg { color: var(--dsw-alias-label-secondary); }',
+          'body[data-dsh-claude-style][data-dsh-claude-composer-active] .dsh-claude-inline-stats .dsh-claude-inline-speed,',
+          'body[data-dsh-claude-style][data-dsh-claude-composer-active] .dsh-claude-inline-stats .dsh-claude-inline-total { color: var(--dsw-alias-label-primary); font-weight: 600; }',
+          'body[data-dsh-claude-style][data-dsh-claude-composer-active] .dsh-claude-inline-stats .dsh-claude-inline-input { color: #3b82f6; }',
+          'body[data-dsh-claude-style][data-dsh-claude-composer-active] .dsh-claude-inline-stats .dsh-claude-inline-output { color: #10b981; }',
+          'body[data-dsh-claude-style][data-dsh-claude-composer-active] .dsh-claude-inline-stats .dsh-claude-inline-cost { color: #f59e0b; }',
+          'body[data-dsh-claude-style][data-dsh-claude-composer-active] .dsh-claude-inline-stats .dsh-claude-inline-figure { color: var(--dsw-alias-label-tertiary); }',
+          '/* Context meter: a matching capsule whose ink and ring follow the percentage. */',
+          'body[data-dsh-claude-style][data-dsh-claude-composer-active] [data-dsh-claude-context-meter] { display: inline-flex; align-items: center; }',
+          'body[data-dsh-claude-style][data-dsh-claude-composer-active] [data-dsh-claude-context-meter] button {',
+          '  border-radius: 999px; padding: 2px 9px 2px 7px; gap: 5px;',
+          '  background: color-mix(in srgb, var(--cra-ctx-color, #64748b) 10%, transparent);',
+          '  border: 1px solid color-mix(in srgb, var(--cra-ctx-color, #64748b) 26%, transparent);',
+          '  transition: background 200ms ease, border-color 200ms ease;',
+          '}',
+          'body[data-dsh-claude-style][data-dsh-claude-composer-active] [data-dsh-claude-context-meter] button > span { color: var(--cra-ctx-color, var(--dsw-alias-label-tertiary)) !important; font-weight: 600; }',
+          'body[data-dsh-claude-style][data-dsh-claude-composer-active] [data-dsh-claude-context-meter] circle[stroke-dasharray] { stroke: var(--cra-ctx-color, var(--dsw-alias-label-tertiary)) !important; transition: stroke 220ms ease; }',
+          'body[data-dsh-claude-style][data-dsh-claude-composer-active] [data-dsh-claude-context-meter][data-cra-ctx-level="high"] button {',
+          '  box-shadow: 0 0 0 1px color-mix(in srgb, var(--cra-ctx-color) 40%, transparent), 0 0 10px -2px color-mix(in srgb, var(--cra-ctx-color) 55%, transparent);',
+          '}',
+        ] : []),
+        ...(display.modelPopover ? [
+          '',
+          '/* ---- dsh-claude-style model picker popover ---- */',
+          'body[data-dsh-claude-style][data-dsh-claude-composer-active] .dsh-claude-model-popover {',
+          '  border-radius: 16px; padding: 8px; gap: 4px;',
+          '  border: 1px solid color-mix(in srgb, var(--dsw-alias-label-tertiary) 16%, transparent);',
+          '  box-shadow: 0 18px 48px -18px rgba(0,0,0,.5), 0 2px 8px -2px rgba(0,0,0,.3);',
+          '}',
+          'body[data-dsh-claude-style][data-dsh-claude-composer-active] .dsh-claude-model-popover .dsh-claude-popover-body { padding: 2px; }',
+          'body[data-dsh-claude-style][data-dsh-claude-composer-active] .dsh-claude-model-search { padding: 4px 2px 8px; }',
+          'body[data-dsh-claude-style][data-dsh-claude-composer-active] .dsh-claude-model-search-field {',
+          '  height: 34px; border-radius: 10px;',
+          '  border: 1px solid color-mix(in srgb, var(--dsw-alias-label-tertiary) 26%, transparent);',
+          '  background: color-mix(in srgb, var(--dsw-alias-label-tertiary) 8%, transparent);',
+          '  transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;',
+          '}',
+          'body[data-dsh-claude-style][data-dsh-claude-composer-active] .dsh-claude-model-search-field:focus-within {',
+          '  border-color: var(--dsw-alias-state-business-primary, #3b82f6);',
+          '  box-shadow: 0 0 0 3px color-mix(in srgb, var(--dsw-alias-state-business-primary, #3b82f6) 20%, transparent);',
+          '}',
+          'body[data-dsh-claude-style][data-dsh-claude-composer-active] .dsh-claude-model-search-input { font-size: 13px; }',
+          'body[data-dsh-claude-style][data-dsh-claude-composer-active] .dsh-claude-model-group-section { gap: 2px; }',
+          'body[data-dsh-claude-style][data-dsh-claude-composer-active] .dsh-claude-model-group-section + .dsh-claude-model-group-section { margin-top: 6px; padding-top: 8px; border-top: 1px solid color-mix(in srgb, var(--dsw-alias-label-tertiary) 14%, transparent); }',
+          'body[data-dsh-claude-style][data-dsh-claude-composer-active] .dsh-claude-model-rule { padding: 2px 4px; }',
+          'body[data-dsh-claude-style][data-dsh-claude-composer-active] .dsh-claude-model-rule-name {',
+          '  font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;',
+          '  color: var(--dsw-alias-label-tertiary);',
+          '}',
+          'body[data-dsh-claude-style][data-dsh-claude-composer-active] .dsh-claude-model-group-caret { color: var(--dsw-alias-label-tertiary); }',
+          'body[data-dsh-claude-style][data-dsh-claude-composer-active] .dsh-claude-model-option {',
+          '  min-height: 36px; border-radius: 9px; padding: 6px 9px; gap: 9px;',
+          '  transition: background 140ms ease, box-shadow 140ms ease;',
+          '}',
+          'body[data-dsh-claude-style][data-dsh-claude-composer-active] .dsh-claude-model-option:hover {',
+          '  background: color-mix(in srgb, var(--dsw-alias-label-tertiary) 10%, transparent);',
+          '}',
+          'body[data-dsh-claude-style][data-dsh-claude-composer-active] .dsh-claude-model-option[aria-checked="true"] {',
+          '  background: color-mix(in srgb, var(--dsw-alias-state-business-primary, #3b82f6) 15%, transparent);',
+          '  box-shadow: inset 2px 0 0 0 var(--dsw-alias-state-business-primary, #3b82f6);',
+          '}',
+          'body[data-dsh-claude-style][data-dsh-claude-composer-active] .dsh-claude-model-option[aria-checked="true"] .dsh-claude-model-name {',
+          '  color: var(--dsw-alias-state-business-primary, #3b82f6);',
+          '}',
+          'body[data-dsh-claude-style][data-dsh-claude-composer-active] .dsh-claude-model-name { font-weight: 500; }',
+          'body[data-dsh-claude-style][data-dsh-claude-composer-active] .dsh-claude-model-desc { color: var(--dsw-alias-label-tertiary); }',
+          'body[data-dsh-claude-style][data-dsh-claude-composer-active] .dsh-claude-model-tag { border-radius: 999px; }',
         ] : []),
       ].join('\n')
     }
@@ -630,6 +862,43 @@ window.__ModuleLoader__.load({
 
     function levelColor(index) {
       return LEVEL_COLORS[Math.min(Math.max(index, 0), LEVEL_COLORS.length - 1)]
+    }
+
+    /**
+     * Keep the composer trigger's level colour in step with the active Session's
+     * own reasoning effort. Only one composer dock is mounted at a time, so this
+     * re-runs on every Session switch and clears a stale colour when the current
+     * model has no reasoning levels — otherwise the previous Session's colour
+     * would keep painting the caption.
+     */
+    function LevelColorSync(props) {
+      const directory = useMemo(() => {
+        if (props.sessionId === undefined || clientContext === undefined) return undefined
+        try {
+          const resolver = clientContext.get('modelDirectories')
+          return resolver === undefined ? undefined : resolver.directoryFor(props.sessionId)
+        } catch (error) {
+          return undefined
+        }
+      }, [props.sessionId])
+      const snapshot = useDirectoryStore(directory)
+      useEffect(() => {
+        if (directory === undefined || snapshot === undefined || snapshot.current === null) {
+          publishLevelColor(undefined)
+          return
+        }
+        const group = snapshot.groups.find(g => g.id === snapshot.current.provider)
+        const model = group === undefined ? undefined : group.models.find(m => m.id === snapshot.current.model)
+        const efforts = model === undefined || model.reasoning === undefined ? undefined : model.reasoning.efforts
+        if (efforts === undefined || efforts.length === 0) {
+          publishLevelColor(undefined)
+          return
+        }
+        const current = snapshot.current.reasoningEffort ?? model.reasoning.defaultEffort
+        const index = Math.max(0, efforts.findIndex(level => level.id === current))
+        publishLevelColor(levelColor(index))
+      }, [snapshot, directory])
+      return null
     }
 
     function EffortSlider(props) {
@@ -862,6 +1131,18 @@ window.__ModuleLoader__.load({
           checked: state.display.inlineDiff !== false,
           onChange: value => setDisplay('inlineDiff', value),
         }),
+        h(SwitchRow, {
+          label: t('toggleStatusBar'),
+          hint: t('toggleStatusBarHint'),
+          checked: state.display.statusBar !== false,
+          onChange: value => setDisplay('statusBar', value),
+        }),
+        h(SwitchRow, {
+          label: t('toggleModelPopover'),
+          hint: t('toggleModelPopoverHint'),
+          checked: state.display.modelPopover !== false,
+          onChange: value => setDisplay('modelPopover', value),
+        }),
       )
 
       return h('div', null,
@@ -889,11 +1170,48 @@ window.__ModuleLoader__.load({
           }
         }
 
+        ctx.effect(() => {
+          if (typeof document === 'undefined') return undefined
+          let queued = false
+          const enhanceLive = () => { enhanceContextMeters(); enhanceEffortPills() }
+          const run = () => { queued = false; enhanceLive() }
+          const schedule = () => { if (queued) return; queued = true; setTimeout(run, 50) }
+          const observer = new MutationObserver(schedule)
+          try {
+            observer.observe(document.body, { subtree: true, childList: true, characterData: true })
+          } catch (error) {
+            /* body may not be ready; the interval below still polls. */
+          }
+          const timer = setInterval(enhanceLive, 1200)
+          enhanceLive()
+          return () => { observer.disconnect(); clearInterval(timer) }
+        })
+
+        // The dock slot is not rendered when a skin (dsh-claude-style) owns the
+        // composer, so the stylesheet is injected straight into <head>; it stays
+        // global and updates whenever the palette or toggles change.
+        ctx.effect(() => {
+          if (typeof document === 'undefined') return undefined
+          const style = document.createElement('style')
+          style.setAttribute('data-plugin', 'chat-row-accents')
+          const render = () => { style.textContent = buildCss(stored.colors, stored.display) }
+          render()
+          document.head.appendChild(style)
+          listeners.add(render)
+          return () => { listeners.delete(render); if (style.parentNode !== null) style.parentNode.removeChild(style) }
+        })
+
         ctx.slots.inject('conversation.composer.dock', () => ctx.slots.register({
           name: 'conversation.composer.dock',
           id: 'chat-row-accents',
           order: 1000,
         }, AccentStyles))
+
+        ctx.slots.inject('conversation.composer.dock', () => ctx.slots.register({
+          name: 'conversation.composer.dock',
+          id: 'chat-row-accents-level',
+          order: 999,
+        }, LevelColorSync))
 
         ctx.slots.inject('settings.section', () => ctx.slots.register({
           name: 'settings.section',
