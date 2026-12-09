@@ -1,6 +1,6 @@
 # dsh-chat-row-accents
 
-一个 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 网页插件：给会话时间线上的每一类行上色，给回复内容的每个层级一个克制的色阶，并增强模型菜单——加上提供方图标和思考强度滑块。
+一个 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 网页插件：给会话时间线上的每一类行上色，给回复内容的每个层级一个克制的色阶，增强模型菜单——加上提供方图标和思考强度滑块，并附带一个 Cloudflare Pages 部署面板。
 
 ![会话行色条与回复内容的配色效果](docs/preview.svg)
 
@@ -79,7 +79,7 @@ DSH `>=0.2.2-rc.5`，且使用网页客户端。没有宿主端代码、没有�
 ```
 package.json          包清单（dsh.bundle.patch、dsh.client）
 cordis.patch.yml      把插件行插入 profile
-index.js              宿主半（空实现；全部逻辑在客户端模块）
+index.js              宿主半（Cloudflare Pages 路由与部署；视觉逻辑在客户端模块）
 client.js             客户端半：样式表、设置页、配色存储
 locale/{en,zh}.json   显示元数据
 docs/DETAIL.md        插件详情页（一张功能图）
@@ -156,6 +156,20 @@ market-index.json     「发现」页的索引条目
 
 数字用主题的成功色与错误色，等宽数字对齐。
 
+## Cloudflare Pages 面板
+
+插件附带一个右侧栏的 **Cloudflare Pages** 标签页，用于查看项目部署用量并一键重新构建、部署：
+
+- 项目域名、部署总数、近 7 天部署数、最近一次部署的状态与时间；
+- 「重新构建并部署」按绑定配置先跑构建命令，再用 `wrangler pages deploy` 上传站点目录，并显示日志；
+- 内置网络代理开关（默认走 Clash Verge 的 `http://127.0.0.1:9099`），可为构建/部署命令提供代理，并支持一键测速。
+
+**配置位置**：`设置 › 会话行配置 › Cloudflare` 页签，或在右侧栏面板里点「编辑绑定」。可配置 Pages 项目名、账户 ID、工作区根目录、站点目录、构建目录与构建命令。
+
+**配置存储**：绑定信息写在用户目录 `<DSH_HOME>/plugin-data/cloudflare-pages/config.json`，**不会随插件包发布**；插件包内不含任何账户 ID、项目名或私有路径。若检测到旧版插件目录下的 `config.json`，首次读取会自动沿用它。
+
+**依赖**：需要本机已执行过 `npx wrangler login`（读取 wrangler 的 OAuth 凭据）；部署需要 `npx wrangler` 可用。
+
 ## 已知限制
 
 - **只换颜色，不换图标形状。** 宿主本就给每个工具配了不同图标，本插件只是给它们染色并放大，不做替换——换图标意味着替换该行的渲染器，会连带接管它的卡片、展开状态和嵌套子调用。
@@ -165,17 +179,23 @@ market-index.json     「发现」页的索引条目
 - **依赖宿主的数据属性与 `--dsw-alias-label-primary`。** 两者都是宿主自己的样式钩子，在 0.2.x 内保持稳定；缺少该变量时融合色会回退为继承的文字色，而不会导致渲染失败。
 - **嵌套的工具行左边距会叠加**，因为每个嵌套调用都有自己的行容器。
 - **对 dsh-claude-style 的定制依赖其类名**（`.dsh-claude-*`）。皮肤升级若改名，相关美化会失效而不报错；关闭「显示」页的对应开关即可回到原样。
+- **Cloudflare 面板依赖本机 wrangler**：未登录、未安装 `npx` 或项目/账户 ID 未配置时，面板只显示配置状态，不会显示用量。
+- **部署是破坏性操作**：会把当前站点目录直接发布为 production，且会先执行你填写的构建命令。
 
 ## 安全说明
 
-本插件不发起任何网络请求、不读取 cookie、不动态执行代码、不挂载 DOM 到 `document.body`、不含安装脚本、无运行时依赖。
+插件分成两半，权限边界不同：
 
-它确实会做两件事，都通过宿主服务完成，而非自己联网：
+**视觉部分（客户端）**不发起网络请求、不读取 cookie、不动态执行代码，只向页面注入样式并调用宿主的模型目录服务。唯一的本地持久化是 `localStorage` 中的配色与开关。
 
-- 读取宿主已经加载好的模型目录（`ctx.modelDirectories`），用于渲染提供方图标和滑块档位；
-- 在你拖动滑块时调用 `directory.select(...)`，这条调用和 `/model` 弹窗走同一条宿主 RPC。
+**Cloudflare Pages 面板（宿主端 + 客户端）**会做这些事，且只在你使用该面板时发生：
 
-唯一的本地持久化是 `localStorage` 中的配色与开关。宿主半（`index.js`）仍是空实现，没有任何服务端逻辑。
+- 通过 `webServer` 注册 5 条本地路由（`/plugins/cloudflare-pages/*`），供面板读取状态、保存配置、触发部署与测试代理；
+- 用 `curl.exe` 携带你本机 wrangler 的 OAuth 凭据调用 `api.cloudflare.com`，查询项目与部署列表；
+- 在部署时用 `cmd.exe` 执行你在配置里填写的构建命令，并调用 `npx wrangler pages deploy` 上传站点目录；
+- 开启代理时改写本进程的代理环境变量，并在用户目录生成 `proxy-launcher.cmd`。
+
+面板不读取 cookie、不收集遥测。绑定信息只保存在本机用户目录，不会发往除 Cloudflare API 之外的任何地址。
 
 ## 版本约定
 

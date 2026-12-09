@@ -1,8 +1,8 @@
 {
   "name": "@lldm111/chat-row-accents",
-  "version": "1.5.4",
+  "version": "1.5.5",
   "type": "module",
-  "description": "Colors Chat rows and reply structure, and enhances the model menu with provider icons and a reasoning-effort slider.",
+  "description": "Colors Chat rows and reply structure, enhances the model menu with provider icons and a reasoning-effort slider, and adds a Cloudflare Pages deployment panel.",
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
@@ -28,7 +28,8 @@
       "immediately": true,
       "inject": [
         "@deepseek-ai/dsh-client-ui-conversation",
-        "@deepseek-ai/dsh-client-ui-model-selection"
+        "@deepseek-ai/dsh-client-ui-model-selection",
+        "@deepseek-ai/dsh-client-ui-sidebar-right"
       ]
     }
   },
@@ -40,7 +41,9 @@
     "theme",
     "colors",
     "chat",
-    "accessibility"
+    "accessibility",
+    "cloudflare",
+    "deployment"
   ],
   "author": "chat-row-accents contributors",
   "homepage": "https://github.com/lldm111/dsh-chat-row-accents#readme",
