@@ -21,8 +21,8 @@
         "zh": "会话行配色"
       },
       "description": {
-        "en": "Colors conversation rows and reply structure, adds provider icons plus a reasoning-effort slider to the model menu, and ships a Cloudflare Pages deployment panel.",
-        "zh": "给会话行和回复结构上色，给模型菜单加上提供方图标与思考强度滑块，并附带 Cloudflare Pages 部署面板。"
+        "en": "Colors conversation rows and reply structure, adds provider icons plus a reasoning-effort slider to the model menu, and ships a multi-site Cloudflare Pages deployment panel.",
+        "zh": "给会话行和回复结构上色，给模型菜单加上提供方图标与思考强度滑块，并附带支持多站点的 Cloudflare Pages 部署面板。"
       },
       "author": "lldm111",
       "homepage": "https://github.com/lldm111/dsh-chat-row-accents",
@@ -43,12 +43,12 @@
       },
       "versions": [
         {
-          "version": "1.5.5",
-          "publishTimestamp": 1796796579,
+          "version": "1.5.6",
+          "publishTimestamp": 1796953060,
           "source": {
             "type": "git",
             "url": "https://github.com/lldm111/dsh-chat-row-accents",
-            "commit": "2b1d2624e0873689c79186ab086e67c0c761f986"
+            "commit": "74c6fdf1623feb03dc90c22ad5a9222572151d0c"
           },
           "engines": {
             "dsh": ">=0.2.2-rc.5"
