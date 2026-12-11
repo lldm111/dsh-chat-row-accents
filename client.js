@@ -14,28 +14,28 @@ window.__ModuleLoader__.load({
       {
         key: 'rows',
         items: [
-          { key: 'reasoning', variable: '--cra-reasoning', color: '#8b5cf6' },
-          { key: 'context', variable: '--cra-context', color: '#0d9488' },
-          { key: 'code', variable: '--cra-code', color: '#d97706' },
-          { key: 'read', variable: '--cra-read', color: '#2563eb' },
-          { key: 'write', variable: '--cra-write', color: '#db2777' },
-          { key: 'search', variable: '--cra-search', color: '#059669' },
-          { key: 'shell', variable: '--cra-shell', color: '#475569' },
-          { key: 'web', variable: '--cra-web', color: '#0284c7' },
-          { key: 'subagent', variable: '--cra-subagent', color: '#7c3aed' },
+          { key: 'reasoning', variable: '--cra-reasoning', color: '#a78bc9' },
+          { key: 'context', variable: '--cra-context', color: '#57a79b' },
+          { key: 'code', variable: '--cra-code', color: '#d9a05b' },
+          { key: 'read', variable: '--cra-read', color: '#6e9bc8' },
+          { key: 'write', variable: '--cra-write', color: '#c97c8e' },
+          { key: 'search', variable: '--cra-search', color: '#8fa96b' },
+          { key: 'shell', variable: '--cra-shell', color: '#8c8880' },
+          { key: 'web', variable: '--cra-web', color: '#5fa8be' },
+          { key: 'subagent', variable: '--cra-subagent', color: '#8e90db' },
         ],
       },
       {
         key: 'content',
         note: 'contentNote',
         items: [
-          { key: 'heading', variable: '--cra-heading', color: '#6b7cff', mix: 42 },
-          { key: 'strong', variable: '--cra-strong', color: '#f0a35e', mix: 45 },
-          { key: 'inlineCode', variable: '--cra-inline-code', color: '#94a3b8', mix: 35 },
-          { key: 'link', variable: '--cra-link', color: '#3b82f6', mix: 70 },
-          { key: 'quote', variable: '--cra-quote', color: '#8b95a8', mix: 55 },
-          { key: 'structure', variable: '--cra-structure', color: '#7f8fb3', mix: 50 },
-          { key: 'codeWash', variable: '--cra-code-wash', color: '#64748b', mix: 100 },
+          { key: 'heading', variable: '--cra-heading', color: '#d97757', mix: 68 },
+          { key: 'strong', variable: '--cra-strong', color: '#e2a26f', mix: 64 },
+          { key: 'inlineCode', variable: '--cra-inline-code', color: '#b0a79e', mix: 52 },
+          { key: 'link', variable: '--cra-link', color: '#7fa6c9', mix: 84 },
+          { key: 'quote', variable: '--cra-quote', color: '#a79c90', mix: 72 },
+          { key: 'structure', variable: '--cra-structure', color: '#b3a697', mix: 66 },
+          { key: 'codeWash', variable: '--cra-code-wash', color: '#8c8378', mix: 100 },
         ],
       },
     ]
@@ -48,7 +48,7 @@ window.__ModuleLoader__.load({
     const DISPLAY_DEFAULTS = { slider: true, modelMenu: true, inlineDiff: true, statusBar: true, modelPopover: true }
 
     const STORAGE_KEY = 'chat-row-accents:colors'
-    const STORAGE_VERSION = 3
+    const STORAGE_VERSION = 4
     const NAMESPACE = 'chat-row-accents'
 
     const DICTIONARIES = {
@@ -124,6 +124,16 @@ window.__ModuleLoader__.load({
         cfSettingsHint: '这里配置 Cloudflare Pages 面板的绑定与网络代理。面板本身在右侧栏的 Cloudflare Pages 标签页。配置保存在本机用户目录，不会随插件包发布。',
         cfBindingTitle: '项目绑定',
         cfStorage: '配置文件：',
+        cfSiteName: '站点名称',
+        cfNewSite: '新站点',
+        cfSitesTitle: '部署站点',
+        cfAddSite: '添加站点',
+        cfNoSites: '还没有站点，点「添加站点」新建一个。',
+        cfEdit: '编辑',
+        cfDelete: '删除',
+        cfSaved: '已保存',
+        cfSaveFailed: '保存失败：',
+        cfCancel: '取消',
         effort: '思考强度',
         effortUnavailable: '当前模型没有推理强度选项',
         rowEdit: '编辑',
@@ -201,6 +211,16 @@ window.__ModuleLoader__.load({
         cfSettingsHint: 'Configure the Cloudflare Pages panel binding and proxy here. The panel itself is the Cloudflare Pages tab in the right sidebar. Settings are stored in your user directory, never in the published package.',
         cfBindingTitle: 'Project binding',
         cfStorage: 'Config file: ',
+        cfSiteName: 'Site name',
+        cfNewSite: 'New site',
+        cfSitesTitle: 'Deployment sites',
+        cfAddSite: 'Add site',
+        cfNoSites: 'No sites yet. Choose "Add site" to create one.',
+        cfEdit: 'Edit',
+        cfDelete: 'Delete',
+        cfSaved: 'Saved',
+        cfSaveFailed: 'Save failed: ',
+        cfCancel: 'Cancel',
         effort: 'Reasoning effort',
         effortUnavailable: 'This model has no reasoning levels',
         rowEdit: 'Edit',
@@ -220,7 +240,7 @@ window.__ModuleLoader__.load({
         if (raw === null) return state
         const parsed = JSON.parse(raw)
         if (typeof parsed !== 'object' || parsed === null) return state
-        // v3 keeps a user's palette; anything older resets to the shipped design.
+        // v4 ships the warm Claude-aligned palette; older palettes reset to it.
         if (parsed.v !== STORAGE_VERSION) {
           if (parsed.v === 2 && typeof parsed.colors === 'object') {
             for (const item of ITEMS) {
@@ -423,12 +443,12 @@ window.__ModuleLoader__.load({
         '[data-tool], [data-variant="think"], [data-chat-flow-kind="context"] {',
         '  box-shadow: inset 2px 0 0 0 var(--cra-accent);',
         '  padding-left: 12px !important;',
-        '  color: var(--cra-accent);',
         '}',
         '',
         '[data-tool] svg, [data-variant="think"] svg, [data-chat-flow-kind="context"] svg {',
         '  width: 17px; height: 17px; flex: 0 0 auto; color: var(--cra-accent) !important;',
         '}',
+
         '',
         '/* Reply content: structure carries the tint, the body text stays the host default. */',
         '[data-chat-flow-kind="assistant-step"] :is(h1, h2, h3, h4, h5, h6) { color: ' + heading + '; }',
@@ -1101,24 +1121,31 @@ window.__ModuleLoader__.load({
     const CF_TAB_ID = '@lldm111/chat-row-accents/cloudflare-pages'
 
     const CF_CSS = [
-      '.cfpp-root{display:flex;flex-direction:column;gap:12px;padding:2px;box-sizing:border-box;color:var(--dsw-alias-label-primary)}',
+      '.cfpp-root{display:flex;flex-direction:column;gap:12px;padding:16px 16px 20px;box-sizing:border-box;color:var(--dsw-alias-label-primary);scrollbar-gutter:stable}',
       '.cfpp-head{display:flex;align-items:center;gap:10px}',
       '.cfpp-headicon{width:30px;height:30px;border-radius:9px;background:var(--dsw-alias-button-info-fill);display:flex;align-items:center;justify-content:center;color:var(--dsw-alias-label-on-color);flex:none}',
       '.cfpp-headtitle{font-size:13px;font-weight:600;line-height:1.25}',
       '.cfpp-headsub{font-size:11px;color:var(--dsw-alias-label-tertiary);margin-top:1px}',
       '.cfpp-refresh{margin-left:auto;width:28px;height:28px;border-radius:7px;border:none;background:transparent;color:var(--dsw-alias-label-secondary);display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}',
       '.cfpp-refresh:hover{background:var(--dsw-alias-interactive-bg-hover-solid)}',
-      '.cfpp-site{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;background:var(--dsw-alias-card-fill);border:1px solid var(--dsw-alias-border-l1)}',
+      '.cfpp-site{display:flex;align-items:center;gap:8px;padding:11px 14px;border-radius:12px;background:var(--dsw-alias-card-fill);border:1px solid var(--dsw-alias-border-l1)}',
       '.cfpp-sitelink{color:var(--dsw-alias-link);text-decoration:none;font-weight:500;font-size:12.5px;word-break:break-all}',
       '.cfpp-tag{margin-left:auto;font-size:10.5px;font-weight:600;color:var(--dsw-alias-label-secondary);border:1px solid var(--dsw-alias-border-l2);border-radius:999px;padding:2px 9px;flex:none}',
+      '.cfpp-sites{display:flex;flex-wrap:wrap;gap:6px}',
+      '.cfpp-sitechip{border:1px solid var(--dsw-alias-border-l2);background:transparent;color:var(--dsw-alias-label-secondary);border-radius:999px;padding:4px 12px;font-size:12px;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+      '.cfpp-sitechip[data-active]{background:color-mix(in srgb, var(--dsw-alias-state-business-primary, #3b82f6) 16%, transparent);border-color:color-mix(in srgb, var(--dsw-alias-state-business-primary, #3b82f6) 45%, transparent);color:var(--dsw-alias-label-primary);font-weight:600}',
+      '.cfpp-siterow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--dsw-alias-border-l1)}',
+      '.cfpp-siterow:first-of-type{border-top:0}',
+      '.cfpp-siterow-main{flex:1;min-width:0}',
+      '.cfpp-siterow-actions{display:flex;gap:6px;flex:none}',
       '.cfpp-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}',
-      '.cfpp-tile{padding:10px 12px;border-radius:10px;background:var(--dsw-alias-card-fill);border:1px solid var(--dsw-alias-border-l1);display:flex;flex-direction:column;gap:4px;min-width:0}',
+      '.cfpp-tile{padding:11px 14px;border-radius:12px;background:var(--dsw-alias-card-fill);border:1px solid var(--dsw-alias-border-l1);display:flex;flex-direction:column;gap:4px;min-width:0}',
       '.cfpp-tilelabel{font-size:11px;color:var(--dsw-alias-label-secondary)}',
       '.cfpp-tilevalue{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
       '.cfpp-badge{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600}',
       '.cfpp-dot{width:7px;height:7px;border-radius:50%;flex:none}',
       '.cfpp-note{font-size:11px;line-height:1.6;color:var(--dsw-alias-label-caption)}',
-      '.cfpp-block{padding:10px 12px;border-radius:10px;background:var(--dsw-alias-card-fill);border:1px solid var(--dsw-alias-border-l1);display:flex;flex-direction:column;gap:8px}',
+      '.cfpp-block{padding:12px 14px;border-radius:12px;background:var(--dsw-alias-card-fill);border:1px solid var(--dsw-alias-border-l1);display:flex;flex-direction:column;gap:9px}',
       '.cfpp-row{display:flex;align-items:baseline;gap:10px;font-size:12px}',
       '.cfpp-rowlabel{color:var(--dsw-alias-label-secondary);flex:none}',
       '.cfpp-rowval{color:var(--dsw-alias-label-primary);font-family:var(--dsw-font-mono, ui-monospace, monospace);font-size:11.5px;word-break:break-all;text-align:right;min-width:0}',
@@ -1223,34 +1250,44 @@ window.__ModuleLoader__.load({
       )
     }
 
-    /** Shared binding form: used by the sidebar panel and the settings tab. */
+    /** Edit one site and save the whole site list back. */
     function CfConfigForm(props) {
-      const value = props.value || {}
-      const [draft, setDraft] = useState(value)
+      const [draft, setDraft] = useState(props.value || {})
       const [saving, setSaving] = useState(false)
       const [message, setMessage] = useState('')
       useEffect(() => { setDraft(props.value || {}) }, [props.value])
-      const field = (key) => draft[key] === undefined ? '' : draft[key]
+      const field = key => draft[key] === undefined || draft[key] === null ? '' : String(draft[key])
       const update = (key, text) => setDraft(Object.assign({}, draft, { [key]: text }))
       const save = async () => {
         setSaving(true)
         setMessage('')
         try {
+          // 先取完整配置再合并，避免用被裁剪过的站点列表回写导致其他站点字段丢失。
+          let sourceSites = props.sites || []
+          try {
+            const cfgJson = await cfFetchJson('/plugins/cloudflare-pages/config', { cache: 'no-store' })
+            if (cfgJson && cfgJson.config && Array.isArray(cfgJson.config.sites)) sourceSites = cfgJson.config.sites
+          } catch (e) {}
+          const list = sourceSites.slice()
+          const index = list.findIndex(site => site.id === draft.id)
+          if (index === -1) list.push(draft)
+          else list[index] = Object.assign({}, list[index], draft)
           const json = await cfFetchJson('/plugins/cloudflare-pages/config', {
             method: 'POST',
             headers: { 'content-type': 'application/json' },
-            body: JSON.stringify(draft),
+            body: JSON.stringify({ sites: list, activeSiteId: draft.id }),
           })
-          if (!json.ok) throw new Error(json.error || '保存失败')
+          if (!json.ok) throw new Error(json.error || translate('cfSaveFailed'))
           if (props.onSaved !== undefined) props.onSaved(json.config)
-          setMessage('已保存')
+          setMessage(translate('cfSaved'))
         } catch (error) {
-          setMessage('保存失败：' + String((error && error.message) || error))
+          setMessage(translate('cfSaveFailed') + String((error && error.message) || error))
         } finally {
           setSaving(false)
         }
       }
       return h('div', { className: 'cfpp-form' },
+        h(CfField, { key: 'name', label: translate('cfSiteName'), value: field('name'), onChange: text => update('name', text) }),
         ...CF_FIELD_DEFS.map(def => h(CfField, {
           key: def[0],
           label: translate(def[1]),
@@ -1259,6 +1296,7 @@ window.__ModuleLoader__.load({
         })),
         h('div', { className: 'cfpp-formbtns' },
           h('button', { type: 'button', className: 'cfpp-primary-mini', onClick: save, disabled: saving }, saving ? translate('cfSaving') : translate('cfSave')),
+          props.onCancel === undefined ? null : h('button', { type: 'button', className: 'cfpp-mini', style: { padding: '7px 12px' }, onClick: props.onCancel }, translate('cfCancel')),
         ),
         message === '' ? null : h('div', { className: 'cfpp-note' }, message),
       )
@@ -1355,22 +1393,47 @@ window.__ModuleLoader__.load({
       const [result, setResult] = useState(null)
       const [log, setLog] = useState('')
       const [editing, setEditing] = useState(false)
+      const [sites, setSites] = useState([])
+      const [activeId, setActiveId] = useState('')
 
-      const load = React.useCallback(async () => {
+      const load = React.useCallback(async (siteId) => {
         setLoading(true)
         try {
-          const json = await cfFetchJson('/plugins/cloudflare-pages/state', { cache: 'no-store' })
+          const suffix = siteId === undefined || siteId === '' ? '' : ('?site=' + encodeURIComponent(siteId))
+          const json = await cfFetchJson('/plugins/cloudflare-pages/state' + suffix, { cache: 'no-store' })
           if (json && json.error) { setError(json.error); setState(null) }
-          else { setState(json); setError('') }
+          else {
+            setState(json)
+            setError('')
+            if (Array.isArray(json.sites)) setSites(json.sites)
+            if (typeof json.activeSiteId === 'string' && json.activeSiteId !== '') setActiveId(json.activeSiteId)
+          }
         } catch (e) { setError(String((e && e.message) || e)) }
         finally { setLoading(false) }
       }, [])
       useEffect(() => { load() }, [load])
 
+      const selectSite = React.useCallback(async (id) => {
+        setActiveId(id)
+        setEditing(false)
+        try {
+          await cfFetchJson('/plugins/cloudflare-pages/config', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ activeSiteId: id }),
+          })
+        } catch (error) { /* switching still works without persisting */ }
+        await load(id)
+      }, [load])
+
       const deploy = async () => {
         setBusy(true); setResult(null); setLog('')
         try {
-          const response = await fetch('/plugins/cloudflare-pages/deploy', { method: 'POST' })
+          const response = await fetch('/plugins/cloudflare-pages/deploy', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ siteId: activeId }),
+          })
           const json = await response.json()
           setResult({ ok: json.ok === true, error: json.error || '' })
           setLog(json.log || '')
@@ -1391,9 +1454,19 @@ window.__ModuleLoader__.load({
             h('div', { className: 'cfpp-headtitle' }, 'Cloudflare Pages'),
             h('div', { className: 'cfpp-headsub' }, latest ? (latest.environment === 'production' ? '生产环境' : latest.environment) : translate('cfSub')),
           ),
-          h('button', { type: 'button', className: 'cfpp-refresh', title: translate('cfReload'), onClick: load, disabled: loading || busy },
+          h('button', { type: 'button', className: 'cfpp-refresh', title: translate('cfReload'), onClick: () => load(activeId), disabled: loading || busy },
             loading ? h('span', { className: 'cfpp-spin' }) : h(CfRefreshGlyph, { size: 14 })),
         ),
+        sites.length > 0 ? h('div', { className: 'cfpp-sites' },
+          ...sites.map(site => h('button', {
+            key: site.id,
+            type: 'button',
+            className: 'cfpp-sitechip',
+            'data-active': site.id === activeId ? '' : undefined,
+            title: site.projectName || site.name,
+            onClick: () => selectSite(site.id),
+          }, site.name || site.projectName || site.id)),
+        ) : null,
         error ? h('div', { className: 'cfpp-err' }, translate('cfReadFailed') + error) : null,
         !state && !error ? h('div', { className: 'cfpp-muted' }, translate('cfLoading')) : null,
         state && configured && state.url ? h('div', { className: 'cfpp-site' },
@@ -1412,9 +1485,9 @@ window.__ModuleLoader__.load({
         !configured && state !== null ? h('div', { className: 'cfpp-block' },
           h('div', { className: 'cfpp-note' }, translate('cfNotConfigured')),
         ) : null,
-        state ? h('div', { className: 'cfpp-block' },
+        state && state.config ? h('div', { className: 'cfpp-block' },
           editing
-            ? h(CfConfigForm, { value: state.config, onSaved: () => { setEditing(false); load() } })
+            ? h(CfConfigForm, { value: state.site || {}, sites: sites, onSaved: () => { setEditing(false); load(activeId) } })
             : h(React.Fragment, null,
               h('div', { className: 'cfpp-row' }, h('span', { className: 'cfpp-rowlabel' }, translate('cfBoundProject')), h('span', { className: 'cfpp-rowval' }, state.config.projectName || '—')),
               h('div', { className: 'cfpp-row' }, h('span', { className: 'cfpp-rowlabel' }, translate('cfSiteDirShort')),
@@ -1426,23 +1499,23 @@ window.__ModuleLoader__.load({
                 h('button', { type: 'button', className: 'cfpp-mini', onClick: () => setEditing(true) }, translate('cfEditBinding'))),
             ),
         ) : null,
-        h(CfProxyBlock, null),
         state && configured ? h('div', { className: 'cfpp-actions' },
           h('button', { type: 'button', className: 'cfpp-deploy', onClick: deploy, disabled: busy || loading },
             busy ? h('span', { className: 'cfpp-spin' }) : null,
             busy ? translate('cfDeploying') : translate('cfDeploy')),
           state.config && state.config.projectName
-            ? h('a', { className: 'cfpp-ghost', href: 'https://dash.cloudflare.com/' + (state.config.accountId || '') + '/pages/view/' + state.config.projectName, target: '_blank', rel: 'noreferrer' }, translate('cfConsole'), h(CfExternalGlyph, { size: 11 }))
+            ? h('a', { className: 'cfpp-ghost', href: 'https://dash.cloudflare.com/' + ((state.site && state.site.accountId) || '') + '/pages/view/' + state.config.projectName, target: '_blank', rel: 'noreferrer' }, translate('cfConsole'), h(CfExternalGlyph, { size: 11 }))
             : null,
         ) : null,
         result ? h('div', { className: 'cfpp-statusline', style: { color: result.ok ? 'var(--dsw-alias-state-success-primary)' : 'var(--dsw-alias-state-error-primary)' } },
           result.ok ? translate('cfDeployOk') : (translate('cfDeployFail') + (result.error ? '：' + result.error : ''))) : null,
         log ? h('pre', { className: 'cfpp-log' }, log) : null,
+        h(CfProxyBlock, null),
       )
     }
 
     function CfTabTitle(props) {
-      let label = 'Cloudflare Pages'
+      let label = 'Cloudflare'
       try {
         const info = props.useTabInfo()
         if (info && info.tab && info.tab.title) label = String(info.tab.title)
@@ -1450,12 +1523,14 @@ window.__ModuleLoader__.load({
       return h('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 6 } }, h(CfGlyph, { size: 13 }), label)
     }
 
-    /** Settings tab: binding + proxy for the merged Cloudflare Pages panel. */
+    /** Settings tab: manage every deployment site plus the shared proxy. */
     function CfSettingsPane() {
       const [config, setConfig] = useState(null)
       const [storage, setStorage] = useState('')
       const [error, setError] = useState('')
       const [loading, setLoading] = useState(true)
+      const [editingId, setEditingId] = useState('')
+
       const load = React.useCallback(async () => {
         setLoading(true)
         try {
@@ -1466,14 +1541,71 @@ window.__ModuleLoader__.load({
         finally { setLoading(false) }
       }, [])
       useEffect(() => { load() }, [load])
+
+      const sites = config !== null && Array.isArray(config.sites) ? config.sites : []
+
+      const saveSites = async (nextSites, activeSiteId) => {
+        const json = await cfFetchJson('/plugins/cloudflare-pages/config', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ sites: nextSites, activeSiteId: activeSiteId }),
+        })
+        if (!json.ok) throw new Error(json.error || translate('cfSaveFailed'))
+        setConfig(json.config)
+        return json.config
+      }
+
+      const addSite = async () => {
+        setError('')
+        try {
+          const draft = { name: translate('cfNewSite'), accountId: '', projectName: '', workspaceRoot: '', siteDir: '', buildCwd: '', buildCommand: '' }
+          const next = await saveSites(sites.concat([draft]), config === null ? '' : config.activeSiteId)
+          const created = (next.sites || [])[(next.sites || []).length - 1]
+          if (created !== undefined) setEditingId(created.id)
+        } catch (e) { setError(String((e && e.message) || e)) }
+      }
+
+      const removeSite = async site => {
+        setError('')
+        try {
+          const nextSites = sites.filter(item => item.id !== site.id)
+          const active = config !== null && config.activeSiteId === site.id
+            ? (nextSites[0] === undefined ? '' : nextSites[0].id)
+            : (config === null ? '' : config.activeSiteId)
+          await saveSites(nextSites, active)
+          if (editingId === site.id) setEditingId('')
+        } catch (e) { setError(String((e && e.message) || e)) }
+      }
+
       if (loading && config === null) return h('div', { className: 'cfpp-muted' }, translate('cfLoading'))
       return h('div', { className: 'cfpp-root' },
         h('style', null, CF_CSS),
         h('p', { style: { margin: '0 0 4px', fontSize: '13px', lineHeight: 1.7, opacity: 0.75 } }, translate('cfSettingsHint')),
         error ? h('div', { className: 'cfpp-err' }, error) : null,
         h('div', { className: 'cfpp-block' },
-          h('div', { className: 'cfpp-headtitle' }, translate('cfBindingTitle')),
-          h(CfConfigForm, { value: config || {}, onSaved: next => { setConfig(next); load() } }),
+          h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' } },
+            h('div', { className: 'cfpp-headtitle' }, translate('cfSitesTitle')),
+            h('button', { type: 'button', className: 'cfpp-mini', onClick: addSite }, translate('cfAddSite')),
+          ),
+          sites.length === 0 ? h('div', { className: 'cfpp-note' }, translate('cfNoSites')) : null,
+          ...sites.map(site => editingId === site.id
+            ? h('div', { key: site.id, className: 'cfpp-block' },
+              h(CfConfigForm, {
+                value: site,
+                sites: sites,
+                onCancel: () => setEditingId(''),
+                onSaved: next => { setConfig(next); setEditingId('') },
+              }))
+            : h('div', { key: site.id, className: 'cfpp-siterow' },
+              h('div', { className: 'cfpp-siterow-main' },
+                h('div', { className: 'cfpp-headtitle' }, site.name || site.projectName || translate('cfNewSite')),
+                h('div', { className: 'cfpp-note' }, (site.projectName || '—') + ' · ' + (site.siteDir || '—')),
+              ),
+              h('div', { className: 'cfpp-siterow-actions' },
+                h('button', { type: 'button', className: 'cfpp-mini', onClick: () => setEditingId(site.id) }, translate('cfEdit')),
+                h('button', { type: 'button', className: 'cfpp-mini', onClick: () => removeSite(site) }, translate('cfDelete')),
+              ),
+            )),
         ),
         h(CfProxyBlock, null),
         storage === '' ? null : h('div', { className: 'cfpp-note' }, translate('cfStorage') + storage),
@@ -1704,7 +1836,7 @@ window.__ModuleLoader__.load({
               id: CF_TAB_ID,
               kind: 'cloudflare-pages',
               priority: 'extension',
-              title: () => 'Cloudflare Pages',
+              title: () => 'Cloudflare',
               icon: CfGlyph,
               guide: [{
                 id: 'panel',
