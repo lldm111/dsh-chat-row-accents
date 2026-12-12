@@ -14,28 +14,28 @@ window.__ModuleLoader__.load({
       {
         key: 'rows',
         items: [
-          { key: 'reasoning', variable: '--cra-reasoning', color: '#a78bc9' },
-          { key: 'context', variable: '--cra-context', color: '#57a79b' },
-          { key: 'code', variable: '--cra-code', color: '#d9a05b' },
-          { key: 'read', variable: '--cra-read', color: '#6e9bc8' },
-          { key: 'write', variable: '--cra-write', color: '#c97c8e' },
-          { key: 'search', variable: '--cra-search', color: '#8fa96b' },
-          { key: 'shell', variable: '--cra-shell', color: '#8c8880' },
-          { key: 'web', variable: '--cra-web', color: '#5fa8be' },
-          { key: 'subagent', variable: '--cra-subagent', color: '#8e90db' },
+          { key: 'reasoning', variable: '--cra-reasoning', color: '#9a8cf5' },
+          { key: 'context', variable: '--cra-context', color: '#2fb3a6' },
+          { key: 'code', variable: '--cra-code', color: '#e0a458' },
+          { key: 'read', variable: '--cra-read', color: '#4ea8de' },
+          { key: 'write', variable: '--cra-write', color: '#e06c9f' },
+          { key: 'search', variable: '--cra-search', color: '#5fbf8f' },
+          { key: 'shell', variable: '--cra-shell', color: '#8b93a7' },
+          { key: 'web', variable: '--cra-web', color: '#35c2d6' },
+          { key: 'subagent', variable: '--cra-subagent', color: '#b57be8' },
         ],
       },
       {
         key: 'content',
         note: 'contentNote',
         items: [
-          { key: 'heading', variable: '--cra-heading', color: '#d97757', mix: 68 },
-          { key: 'strong', variable: '--cra-strong', color: '#e2a26f', mix: 64 },
-          { key: 'inlineCode', variable: '--cra-inline-code', color: '#b0a79e', mix: 52 },
-          { key: 'link', variable: '--cra-link', color: '#7fa6c9', mix: 84 },
-          { key: 'quote', variable: '--cra-quote', color: '#a79c90', mix: 72 },
-          { key: 'structure', variable: '--cra-structure', color: '#b3a697', mix: 66 },
-          { key: 'codeWash', variable: '--cra-code-wash', color: '#8c8378', mix: 100 },
+          { key: 'heading', variable: '--cra-heading', color: '#4d6bfe', mix: 68 },
+          { key: 'strong', variable: '--cra-strong', color: '#7fa3ff', mix: 64 },
+          { key: 'inlineCode', variable: '--cra-inline-code', color: '#9aa7c7', mix: 52 },
+          { key: 'link', variable: '--cra-link', color: '#4ea8de', mix: 84 },
+          { key: 'quote', variable: '--cra-quote', color: '#9aa6bd', mix: 72 },
+          { key: 'structure', variable: '--cra-structure', color: '#8fa0c4', mix: 66 },
+          { key: 'codeWash', variable: '--cra-code-wash', color: '#4a5878', mix: 100 },
         ],
       },
     ]
@@ -48,7 +48,7 @@ window.__ModuleLoader__.load({
     const DISPLAY_DEFAULTS = { slider: true, modelMenu: true, inlineDiff: true, statusBar: true, modelPopover: true }
 
     const STORAGE_KEY = 'chat-row-accents:colors'
-    const STORAGE_VERSION = 4
+    const STORAGE_VERSION = 5
     const NAMESPACE = 'chat-row-accents'
 
     const DICTIONARIES = {

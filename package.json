@@ -1,6 +1,6 @@
 {
   "name": "@lldm111/chat-row-accents",
-  "version": "1.5.6",
+  "version": "1.5.7",
   "type": "module",
   "description": "Colors Chat rows and reply structure, enhances the model menu with provider icons and a reasoning-effort slider, and adds a Cloudflare Pages deployment panel.",
   "exports": {
